@@ -1,0 +1,40 @@
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <title>{{ .Title }}</title>
+    <meta name="description" content="{{ .Site.Params.description }}">
+    <meta name="author" content='{{ .Site.Params.author }}'>
+    <link rel="canonical" href="{{ .Permalink }}">
+    {{- /* The agent version of this page, served at <path>.md by the site's Cloudflare Worker. */}}
+    <link rel="alternate" type="text/markdown" href="{{ if .IsHome }}/index.md{{ else }}{{ strings.TrimSuffix "/" .RelPermalink }}.md{{ end }}">
+    {{- /* WebMCP tools for agents in the browser, served by the site's Cloudflare Worker. */}}
+    <script src="/webmcp.js" defer></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/all.min.css">
+    <link rel="stylesheet" href="/css/academicons.min.css">
+
+    {{ $style := resources.Get "sass/researcher.scss" | resources.ExecuteAsTemplate "sass/researcher.scss" . | toCSS | minify }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+
+    {{ with .Site.Params.favicon }}
+        <link rel="icon" type="image/ico" href="{{ . | absURL }}">
+    {{ end }}
+
+    {{ with .OutputFormats.Get "rss" -}}
+        {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
+    {{ end -}}
+
+    {{ if not .Site.IsServer }}
+        {{ template "_internal/google_analytics.html" . }}
+    {{ end }}
+
+    {{ if .Params.noindex }}
+        <meta name="robots" content="noindex">
+    {{ end }}
+
+    {{ partial "opengraph.html" . }}
+    {{ partial "jsonld.html" . }}
+</head>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ $.Site.LanguageCode | default "en" }}">
+    {{- partial "head.html" . -}}
+    {{ if or (.Params.math) (.Site.Params.math) }}
+        {{- partial "math.html" . -}}
+    {{ end }}
+    <body>
+        <header>
+        {{ partial "navigation.html" . }} 
+        {{- partial "header.html" . -}}
+        </header>
+        <main id="content">
+        {{- block "main" . }}{{- end }}
+        </main>
+        <footer>
+        {{- partial "footer.html" . -}}
+        </footer>
+    </body>
+</html>

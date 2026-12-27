@@ -1,0 +1,13 @@
+{{- /* Structured data (schema.org JSON-LD): the author and the site on the homepage, a BlogPosting on each post. */ -}}
+{{- $home := "/" | absURL -}}
+{{- $sameAs := slice -}}
+{{- range .Site.Params.socialIcons }}{{ $sameAs = $sameAs | append .url }}{{ end -}}
+{{- $person := dict "@type" "Person" "@id" (printf "%s#person" $home) "name" .Site.Params.author "url" $home "image" ("/images/avatar.jpeg" | absURL) "description" .Site.Params.description "sameAs" $sameAs -}}
+{{- if .IsHome -}}
+{{- $website := dict "@type" "WebSite" "@id" (printf "%s#website" $home) "name" .Site.Title "url" $home "description" .Site.Params.description "inLanguage" .Site.LanguageCode "author" (dict "@id" (printf "%s#person" $home)) -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" (slice $person $website) | jsonify | safeJS }}</script>
+{{- else if and .IsPage (eq .Params.type "post") -}}
+{{- $iso8601 := "2006-01-02T15:04:05-07:00" -}}
+{{- $post := dict "@context" "https://schema.org" "@type" "BlogPosting" "headline" .Title "url" .Permalink "mainEntityOfPage" .Permalink "datePublished" (.PublishDate.Format $iso8601) "dateModified" (.Lastmod.Format $iso8601) "description" (.Summary | plainify | htmlUnescape | truncate 300) "inLanguage" .Site.LanguageCode "author" $person -}}
+<script type="application/ld+json">{{ $post | jsonify | safeJS }}</script>
+{{- end -}}

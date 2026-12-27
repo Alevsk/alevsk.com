@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alevsk.com/sitemap.xml
+Schemamap: https://alevsk.com/schemamap.xml
